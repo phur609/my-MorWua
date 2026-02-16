@@ -10,6 +10,11 @@ use App\Models\Animal;
 use App\Models\CaseModel;
 use App\Models\Treatment;
 
+// ✅ เรียกใช้งานแพ็กเกจ Excel
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\AnimalExport;
+use App\Exports\CaseExport; // ✅ เพิ่มบรรทัดนี้เข้ามาครับ!
+
 class AdminController extends Controller
 {
     // 📊 ดึงสถิติภาพรวมสำหรับ Dashboard (พร้อมตัวกรอง วัน/เดือน/ปี)
@@ -170,6 +175,7 @@ class AdminController extends Controller
 
         return response()->json(['message' => 'อัปเดตข้อมูลสำเร็จ', 'user' => $targetUser]);
     }
+
     // 🐄 ดึงข้อมูลสัตว์ทั้งหมดในระบบ (พร้อมชื่อเจ้าของ)
     public function getAllAnimals()
     {
@@ -192,5 +198,27 @@ class AdminController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
         return response()->json($cases);
+    }
+
+    // 📊 ฟังก์ชันดาวน์โหลดรายงาน Excel (ข้อมูลสัตว์)
+    public function exportAnimals()
+    {
+        $user = auth('api')->user();
+        if ($user->role !== 'admin') {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        return Excel::download(new AnimalExport, 'animal_report.xlsx');
+    }
+
+    // 🏥 ฟังก์ชันดาวน์โหลดรายงานประวัติการรักษาทั้งหมด (เคสทั้งหมด)
+    public function exportCases()
+    {
+        $user = auth('api')->user();
+        if ($user->role !== 'admin') {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        return Excel::download(new CaseExport, 'cases_report.xlsx');
     }
 }

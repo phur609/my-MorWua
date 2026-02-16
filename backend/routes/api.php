@@ -57,6 +57,9 @@ Route::group(['middleware' => 'auth:api'], function () {
     Route::put('admin/users/{id}', [AdminController::class, 'updateUser']); // แก้ไขข้อมูลสมาชิก
     Route::delete('admin/users/{id}', [AdminController::class, 'deleteUser']); // ลบสมาชิก
     Route::get('/admin/animals', [\App\Http\Controllers\AdminController::class, 'getAllAnimals']);
+    Route::get('/admin/export/cases', [\App\Http\Controllers\AdminController::class, 'exportCases']);
+    Route::get('/admin/export/animals', [\App\Http\Controllers\AdminController::class, 'exportAnimals']);
 Route::get('/admin/cases', [\App\Http\Controllers\AdminController::class, 'getAllCases']);
+
 
 });
